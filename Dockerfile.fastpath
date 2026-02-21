@@ -1,0 +1,48 @@
+# Fast Path Data Plane Dockerfile
+FROM python:3.10-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies for packet capture
+RUN apt-get update && apt-get install -y \
+    libpcap-dev \
+    tcpdump \
+    iptables \
+    iproute2 \
+    sudo \
+    nftables \
+    net-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY src/ ./src/
+COPY scripts/run_fast_path.py ./scripts/
+COPY configs/fast_path_config.yaml ./configs/
+
+# Copy ML models
+COPY models/ ./models/
+
+# Create necessary directories
+RUN mkdir -p /app/data/alerts \
+    /app/data/processed \
+    /app/logs/fast_path
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app
+
+# Expose any ports if needed (optional)
+# EXPOSE 8000
+
+# Run as root for network access (required for packet capture)
+USER root
+
+# Default command
+CMD ["python", "scripts/run_fast_path.py", "--config", "configs/fast_path_config.yaml"]

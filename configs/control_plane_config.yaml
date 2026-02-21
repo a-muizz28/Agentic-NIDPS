@@ -1,0 +1,118 @@
+
+analysis:
+  interval_seconds: 480
+
+  lookback_window_seconds: 3600
+
+  min_alerts_for_analysis: 10
+
+  continuous_mode: true
+
+llm:
+  model: "llama3.2:1b"
+
+  base_url: "http://ollama:11434"
+
+  temperature: 0.3
+
+  max_tokens: 2048
+
+  timeout: 60
+
+  max_retries: 3
+  retry_delay: 2
+
+  verbose: false
+
+rag:
+  persist_dir: "data/control_plane/chroma_db"
+
+  embedding_model: "all-MiniLM-L6-v2"
+
+  similarity_threshold: 0.7
+
+  max_similar_incidents: 5
+
+  cache_embeddings: true
+
+  max_cache_size: 1000
+
+safety:
+  max_threshold_change: 0.5
+
+  require_validation: true
+
+  max_validation_attempts: 3
+
+  dry_run_mode: false
+
+  blocked_operations:
+    - "disable_all_blocking"
+    - "reset_all_thresholds"
+
+  require_human_approval_for:
+    - "major_threshold_change"
+    - "new_ip_blocklist"
+    - "policy_modification"
+
+reporting:
+  generate_html: true
+
+  include_llm_reasoning: true
+
+  output_dir: "logs/control_plane/reports"
+
+  formats:
+    - "json"
+    - "markdown"
+    - "html"
+
+  include_visualizations: true
+
+  retention_days: 30
+
+paths:
+  fast_path_logs: "logs/fast_path"
+
+  alerts: "data/alerts"
+
+  decision_log: "logs/control_plane/llm_decisions.log"
+
+  main_log: "logs/control_plane/control_plane.log"
+
+  policies: "configs/policies"
+
+notifications:
+  enabled: false
+
+  channels:
+    email:
+      enabled: false
+      smtp_server: "localhost"
+      recipients: []
+
+    slack:
+      enabled: false
+      webhook_url: ""
+
+    webhook:
+      enabled: false
+      url: ""
+
+performance:
+  worker_threads: 4
+
+  batch_size: 1000
+
+  memory_limit_mb: 512
+
+  enable_profiling: false
+
+debug:
+  enabled: false
+
+  log_llm_interactions: false
+
+  save_workflow_states: false
+
+  step_mode: false

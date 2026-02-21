@@ -1,0 +1,89 @@
+# Python cache
+__pycache__/
+__pycache__tmp/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+pip-wheel-metadata/
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+*~
+
+# Logs and runtime data
+logs/
+*.log
+*.out
+
+# Data (keep all runtime/state out of repo)
+data/
+!data/.gitkeep
+*.pcap
+*.pcapng
+*.dump
+
+# Development and testing
+tests/
+pytest_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+test_agent.py
+setup_ollama.py
+
+# Jupyter notebooks (development only)
+notebooks/
+*.ipynb
+.ipynb_checkpoints/
+
+# Documentation artifacts
+figures/
+archive/
+
+# Temporary files
+*.tmp
+.cache/
+temp/
+
+# Docker runtime
+.docker/
+
+# Secrets and local configs (if any)
+*.env.local
+.env
+secrets/
+.secrets
+
+# Ignore specific model files
+models/
+*.pth
+*.onnx
+*.bin
+*.pkl
+*.json
+
+notebooks/
+docs/

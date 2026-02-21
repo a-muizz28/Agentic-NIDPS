@@ -1,0 +1,84 @@
+services:
+  # Ollama LLM Service
+  ollama:
+    image: ollama/ollama:latest
+    container_name: agentic-firewall-ollama
+    restart: always
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - firewall-network
+
+    # --- THE COMPATIBLE LIMITS (Docker CANNOT ignore these) ---
+    mem_limit: 3g
+    cpus: 2.0
+    # ----------------------------------------------------------
+
+    oom_kill_disable: false
+
+  # Fast Path Data Plane
+  fast-path:
+    build:
+      context: .
+      dockerfile: Dockerfile.fastpath
+    container_name: agentic-firewall-fastpath
+    network_mode: host
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./data/alerts:/app/data/alerts
+      - ./data/processed:/app/data/processed
+      - ./logs/fast_path:/app/logs/fast_path
+      - ./configs/fast_path_config.yaml:/app/configs/fast_path_config.yaml
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: always
+    depends_on:
+      - ollama
+
+    # --- THE COMPATIBLE LIMITS ---
+    mem_limit: 1.5g
+    cpus: 2.0
+    # -----------------------------
+
+    oom_kill_disable: false
+
+  # Control Plane Agent
+  control-plane:
+    build:
+      context: .
+      dockerfile: Dockerfile.controlplane
+    container_name: agentic-firewall-controlplane
+    networks:
+      - firewall-network
+    volumes:
+      - ./data/alerts:/app/data/alerts:ro
+      - ./data/control_plane:/app/data/control_plane
+      - ./logs/control_plane:/app/logs/control_plane
+      - ./configs/control_plane_config.yaml:/app/configs/control_plane_config.yaml
+      - ./configs/fast_path_config.yaml:/app/configs/fast_path_config.yaml
+    environment:
+      - PYTHONUNBUFFERED=1
+      - OLLAMA_BASE_URL=http://ollama:11434
+    restart: always
+    depends_on:
+      - ollama
+
+    # --- THE COMPATIBLE LIMITS ---
+    mem_limit: 1.5g
+    cpus: 1.5
+    # -----------------------------
+
+    oom_kill_disable: false
+
+networks:
+  firewall-network:
+    driver: bridge
+
+volumes:
+  ollama_data:
+    driver: local

@@ -1,0 +1,58 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs (exclude from image, use volumes instead)
+logs/
+*.log
+
+# Data directories (use volumes)
+data/raw/
+data/processed/flow_stats.json
+data/alerts/*.jsonl
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+docs/
+
+# Jupyter notebooks
+notebooks/
+*.ipynb
+.ipynb_checkpoints/
+
+# Tests
+tests/
+pytest_cache/
+
+# Archives
+archive/
+
+# Figures
+figures/
+
+# Temporary files
+*.tmp
+*.bak
+.cache/

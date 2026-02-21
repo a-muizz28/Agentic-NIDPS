@@ -1,0 +1,211 @@
+
+
+policy:
+  mode: "balanced"
+
+  enable_ensemble_boost: true
+  protocol_whitelist:
+    enabled: true
+    rules:
+      - protocol: tcp
+        ports: [22]
+        action: allow
+        reason: "SSH administrative access"
+
+      - protocol: udp
+        ports: [53]
+        action: allow
+        reason: "DNS resolution"
+
+      - state: established
+        action: allow
+        reason: "Established connection"
+
+      - protocol: tcp
+        ports: [443]
+        source_reputation: trusted
+        action: allow
+        reason: "Trusted HTTPS"
+  thresholds:
+    xgb_alert_min: 0.40
+    xgb_rate_limit_min: 0.70
+    xgb_block_min: 0.92
+
+    ae_alert_min: 2.5
+    ae_rate_limit_min: 5.0
+    ae_block_min: 8.0
+
+    ae_base_threshold: 0.08
+
+    ensemble_boost: 0.10
+
+  progressive_action:
+    enabled: true
+
+    violation_thresholds:
+      alert_to_rate_limit: 10
+      rate_limit_to_block: 5
+
+    time_windows:
+      alert_window: 300
+      rate_limit_window: 60
+
+    violation_decay:
+      enabled: true
+      half_life: 600
+
+  port_specific_thresholds:
+    80:
+      xgb_block_min: 0.94
+      ae_block_min: 10.0
+    443:
+      xgb_block_min: 0.94
+      ae_block_min: 10.0
+
+    23:
+      xgb_block_min: 0.75
+      ae_block_min: 3.0
+    3389:
+      xgb_block_min: 0.80
+      ae_block_min: 4.0
+
+
+network:
+  interface: "enp39s0"
+  mode: "live"
+  pcap_file: ""
+  bpf_filter: "ip"
+  promiscuous: true
+  snap_len: 65535
+
+flow:
+  timeout: 120
+  min_packets_for_classification: 5
+  max_flows: 1000000
+  cleanup_interval: 30
+  bidirectional: true
+
+models:
+  xgboost:
+    model_path: "models/xgboost/xgboost_classifier.pkl"
+    feature_names_path: "models/xgboost/feature_names.json"
+    n_threads: 0
+    cache_enabled: true
+
+  autoencoder:
+    model_path: "models/anomaly/autoencoder_detector.pth"
+    scaler_path: "models/anomaly/minmax_scaler.pkl"
+    feature_names_path: "models/anomaly/anomaly_feature_names.json"
+    device: "cpu"
+    batch_inference: false
+
+actions:
+  blocking_enabled: true
+
+  use_iptables: true
+  use_raw_table: true
+  use_nftables: false
+  block_duration: 1800
+  max_blocked_ips: 10000
+
+  progressive_blocking:
+    enabled: true
+    first_offense: 300
+    second_offense: 1800
+    third_offense: 7200
+    persistent_offender: 0
+
+  rate_limit:
+    enabled: true
+    use_tc: true
+    packets_per_second: 200
+    burst_size: 500
+    duration: 300
+    max_rate_limited_ips: 50000
+
+    port_limits:
+      80: { pps: 300, burst: 800 }
+      443: { pps: 300, burst: 800 }
+      22: { pps: 50, burst: 100 }
+      53: { pps: 100, burst: 200 }
+
+alerts:
+  enabled: true
+  backend: "file"
+  file_directory: "data/alerts"
+  file_rotation: "hourly"
+  max_file_size_mb: 100
+
+  min_severity: 3
+
+  aggregation:
+    enabled: true
+    window_seconds: 60
+    max_alerts_per_ip: 5
+
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+    queue_name: "firewall:alerts"
+    password: ""
+    timeout: 5
+    max_queue_size: 100000
+
+  batching:
+    enabled: true
+    batch_size: 100
+    flush_interval_ms: 1000
+
+logging:
+  level: "INFO"
+  console_enabled: true
+  file_enabled: true
+
+  enable_rich_display: true
+
+  decisions:
+    enabled: true
+    path: "logs/fast_path/decisions.log"
+    rotation: "hourly"
+    max_files: 24
+    format: "json"
+
+  performance:
+    enabled: true
+    path: "logs/fast_path/performance.log"
+    rotation: "hourly"
+    max_files: 24
+    format: "json"
+
+  errors:
+    enabled: true
+    path: "logs/fast_path/errors.log"
+    rotation: "daily"
+    max_files: 7
+    format: "json"
+
+monitoring:
+  enabled: true
+  print_interval: 10
+  latency_tracking: true
+  memory_tracking: true
+  history_size: 1000
+
+optimization:
+  numpy_vectorization: true
+  numba_jit: false
+  preallocate_arrays: true
+  feature_cache_size: 1000
+  lazy_evaluation: true
+  num_workers: 4
+  batch_processing: false
+  batch_size: 32
+
+system:
+  graceful_shutdown: true
+  shutdown_timeout: 10
+  save_flows_on_exit: true
+  flow_stats_path: "data/processed/flow_stats.json"
+  health_check_enabled: true
+  health_check_interval: 60
